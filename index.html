@@ -1,3 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Katalyst Terminal</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2310B981'/%3E%3Cpath d='M55 20 L30 55 L48 55 L42 80 L70 42 L52 42 Z' fill='%23050505'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css"
+        onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css';">
+<style>
+  :root { --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #050505; color: #E8E8E8; font-family: var(--font-sans); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .kt-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; }
+  .kt { margin: 0 !important; border-radius: 0 !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  #kt-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120%); background: #10B981; color: #050505; padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; transition: transform .3s ease; z-index: 1000; box-shadow: 0 8px 24px rgba(16,185,129,0.4); pointer-events: none; max-width: 90vw; text-align: center; }
+  #kt-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="kt-shell">
 <h2 class="sr-only">Katalyst Terminal v1.1 — a dark mobile-first trading cockpit with live spread math, alpha cards, multi-model verdicts, persistent decision log, and discipline streak tracking.</h2>
 
 <style>
@@ -315,14 +340,14 @@
 
   async function load() {
     try {
-      const r = await window.storage.get(KEY);
-      if (r) { state = JSON.parse(r.value); }
+      const raw = localStorage.getItem(KEY);
+      if (raw) { state = JSON.parse(raw); }
       else { state.candidates = seed; await save(); }
     } catch (e) { state.candidates = seed; }
     render();
   }
   async function save() {
-    try { await window.storage.set(KEY, JSON.stringify(state)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
   }
 
   function pad2(n) { return String(n).padStart(2,'0'); }
@@ -498,12 +523,12 @@
       const btn = document.getElementById('kt-scan-eu');
       btn.classList.add('kt-scanning'); btn.textContent = 'Scanning…';
       setTimeout(() => { btn.classList.remove('kt-scanning'); btn.textContent = 'Run EU alpha scan'; }, 1200);
-      if (typeof sendPrompt === 'function') sendPrompt('EU scan');
+      ktToast('EU scan triggered \u2014 run command in Claude chat');
       return;
     }
 
     const cmd = e.target.closest('[data-cmd]');
-    if (cmd) { if (typeof sendPrompt === 'function') sendPrompt(cmd.dataset.cmd); return; }
+    if (cmd) { ktToast(cmd.dataset.cmd + ' \u2014 run command in Claude chat'); return; }
 
     const card = e.target.closest('.kt-card');
     if (card) {
@@ -563,3 +588,16 @@
   setInterval(updateTimebar, 30000);
 })();
 </script>
+</div>
+<div id="kt-toast"></div>
+<script>
+  function ktToast(msg) {
+    const t = document.getElementById('kt-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._ktToastTimer);
+    window._ktToastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+</script>
+</body>
+</html>
