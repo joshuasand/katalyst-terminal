@@ -1,0 +1,565 @@
+<h2 class="sr-only">Katalyst Terminal v1.1 — a dark mobile-first trading cockpit with live spread math, alpha cards, multi-model verdicts, persistent decision log, and discipline streak tracking.</h2>
+
+<style>
+.kt { font-family: var(--font-sans); background: #050505; color: #E8E8E8; padding: 0; margin: -0.5rem 0 0; border-radius: 16px; overflow: hidden; }
+.kt-pad { padding: 16px 14px 24px; }
+.kt-mono { font-family: 'SF Mono', Menlo, ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.kt-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid #1A1A1A; background: #050505; }
+.kt-logo { display: flex; align-items: center; gap: 8px; }
+.kt-logo-mark { width: 24px; height: 24px; border-radius: 5px; background: #10B981; display: flex; align-items: center; justify-content: center; }
+.kt-logo-text { font-size: 13px; font-weight: 500; letter-spacing: 1.5px; }
+.kt-logo-text .accent { color: #10B981; }
+.kt-version { font-size: 9px; color: #555; letter-spacing: 0.5px; font-family: 'SF Mono', monospace; }
+.kt-status { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border: 0.5px solid #1A4D3A; border-radius: 999px; font-size: 10px; letter-spacing: 1.5px; color: #10B981; }
+.kt-status-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; animation: ktPulse 2s ease-in-out infinite; }
+@keyframes ktPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.kt-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #1A1A1A; margin: 0; padding: 0; border-bottom: 0.5px solid #1A1A1A; }
+.kt-bar-cell { background: #050505; padding: 10px 12px; }
+.kt-bar-label { font-size: 9px; color: #666; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+.kt-bar-val { font-size: 14px; font-weight: 500; color: #FFF; font-family: 'SF Mono', monospace; }
+.kt-bar-val .sub { font-size: 10px; color: #888; margin-left: 4px; }
+.kt-section { margin-top: 18px; }
+.kt-section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.kt-section-title { font-size: 10px; color: #888; letter-spacing: 2px; text-transform: uppercase; font-weight: 500; }
+.kt-section-meta { font-size: 10px; color: #555; letter-spacing: 0.5px; font-family: 'SF Mono', monospace; }
+.kt-macro { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.kt-macro-tile { background: #0C0C0C; border: 0.5px solid #1A1A1A; border-radius: 8px; padding: 10px 12px; }
+.kt-macro-label { font-size: 9px; color: #666; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+.kt-macro-val { font-size: 16px; font-weight: 500; color: #FFF; font-family: 'SF Mono', monospace; }
+.kt-macro-val.up { color: #10B981; }
+.kt-macro-val.down { color: #EF4444; }
+.kt-macro-val.warn { color: #F59E0B; }
+.kt-macro-sub { font-size: 9px; color: #888; letter-spacing: 0.5px; margin-top: 2px; }
+.kt-cta { display: block; width: 100%; padding: 14px; background: #FFF; color: #050505; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; margin: 14px 0 4px; }
+.kt-cta:hover { background: #10B981; color: #FFF; box-shadow: 0 0 24px rgba(16,185,129,0.35); }
+.kt-cta:active { transform: scale(0.99); }
+.kt-cta.kt-scanning { background: #1A1A1A; color: #666; }
+.kt-cta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+.kt-cta-mini { padding: 10px; background: transparent; color: #888; border: 0.5px solid #1A1A1A; border-radius: 8px; font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+.kt-cta-mini:hover { background: #0C0C0C; color: #FFF; border-color: #2A2A2A; }
+.kt-card { background: #0A0A0A; border: 0.5px solid #1A1A1A; border-radius: 12px; padding: 14px; margin-bottom: 10px; transition: all 0.4s; position: relative; overflow: hidden; }
+.kt-card.kt-band-green { border-color: #10B981; box-shadow: 0 0 0 0.5px #10B981, 0 0 20px rgba(16,185,129,0.15); }
+.kt-card.kt-band-amber { border-color: #F59E0B; }
+.kt-card.kt-band-red { border-color: #EF4444; animation: ktAbortPulse 1.6s ease-in-out infinite; }
+@keyframes ktAbortPulse { 0%, 100% { box-shadow: 0 0 0 0.5px #EF4444, 0 0 16px rgba(239,68,68,0.2); } 50% { box-shadow: 0 0 0 0.5px #EF4444, 0 0 28px rgba(239,68,68,0.5); } }
+.kt-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.kt-ticker { font-size: 28px; font-weight: 700; letter-spacing: -1px; color: #FFF; line-height: 1; }
+.kt-ticker-name { font-size: 10px; color: #666; letter-spacing: 1px; margin-top: 4px; text-transform: uppercase; }
+.kt-card-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.kt-pattern { font-size: 9px; padding: 3px 7px; border-radius: 3px; letter-spacing: 1px; font-weight: 600; }
+.kt-pat-A { background: rgba(59,130,246,0.12); color: #60A5FA; border: 0.5px solid #1E3A5F; }
+.kt-pat-B { background: rgba(245,158,11,0.12); color: #FBBF24; border: 0.5px solid #5C3D08; }
+.kt-pat-C { background: rgba(16,185,129,0.12); color: #34D399; border: 0.5px solid #134E36; }
+.kt-status-pill { font-size: 8px; padding: 2px 6px; border-radius: 2px; letter-spacing: 1.5px; font-weight: 700; }
+.kt-status-pill.kt-band-green { color: #10B981; border: 0.5px solid #1A4D3A; }
+.kt-status-pill.kt-band-amber { color: #F59E0B; border: 0.5px solid #5C3D08; }
+.kt-status-pill.kt-band-red { color: #EF4444; border: 0.5px solid #5C1A1A; }
+.kt-status-pill.kt-band-grey { color: #666; border: 0.5px solid #1A1A1A; }
+.kt-catalyst { font-size: 11px; color: #999; line-height: 1.5; margin-bottom: 10px; }
+.kt-catalyst-source { color: #555; font-size: 10px; margin-top: 3px; letter-spacing: 0.3px; }
+.kt-meta-strip { display: flex; justify-content: space-between; align-items: center; font-size: 10px; margin-bottom: 10px; color: #666; }
+.kt-conv { display: flex; gap: 3px; align-items: center; }
+.kt-conv-label { font-size: 9px; color: #555; letter-spacing: 1px; text-transform: uppercase; margin-right: 4px; }
+.kt-conv-dot { width: 5px; height: 5px; border-radius: 50%; background: #1A1A1A; }
+.kt-conv-dot.kt-on { background: #10B981; }
+.kt-flow.up { color: #10B981; }
+.kt-flow.down { color: #EF4444; }
+.kt-quote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.kt-q-wrap { display: flex; flex-direction: column; gap: 4px; }
+.kt-q-label { font-size: 9px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+.kt-q-input { padding: 8px 10px; background: #050505; border: 0.5px solid #1A1A1A; border-radius: 6px; font-size: 14px; font-family: 'SF Mono', monospace; color: #FFF; }
+.kt-q-input:focus { outline: none; border-color: #10B981; }
+.kt-q-input::placeholder { color: #2A2A2A; }
+.kt-spread-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; }
+.kt-spread-bar.kt-band-green { background: rgba(16,185,129,0.08); }
+.kt-spread-bar.kt-band-amber { background: rgba(245,158,11,0.08); }
+.kt-spread-bar.kt-band-red { background: rgba(239,68,68,0.08); }
+.kt-spread-bar.kt-band-grey { background: #0C0C0C; }
+.kt-spread-pct { font-size: 18px; font-weight: 600; font-family: 'SF Mono', monospace; }
+.kt-spread-pct.kt-band-green { color: #10B981; }
+.kt-spread-pct.kt-band-amber { color: #F59E0B; }
+.kt-spread-pct.kt-band-red { color: #EF4444; }
+.kt-spread-pct.kt-band-grey { color: #444; }
+.kt-spread-verdict { font-size: 9px; letter-spacing: 2px; font-weight: 700; text-transform: uppercase; }
+.kt-spread-verdict.kt-band-green { color: #10B981; }
+.kt-spread-verdict.kt-band-amber { color: #F59E0B; }
+.kt-spread-verdict.kt-band-red { color: #EF4444; }
+.kt-spread-verdict.kt-band-grey { color: #666; }
+.kt-math { background: #050505; border: 0.5px solid #141414; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+.kt-math-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 11px; color: #888; }
+.kt-math-row .kt-mono-val { color: #CCC; }
+.kt-math-row.kt-math-net { border-top: 0.5px solid #1A1A1A; padding-top: 6px; margin-top: 4px; }
+.kt-math-row.kt-math-net span:first-child { color: #FFF; font-weight: 500; }
+.kt-math-row.kt-math-net .kt-mono-val { color: #FFF; font-weight: 500; font-size: 12px; }
+.kt-math-row.kt-math-net .kt-mono-val.positive { color: #10B981; }
+.kt-math-row.kt-math-net .kt-mono-val.negative { color: #EF4444; }
+.kt-verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.kt-v { padding: 9px; border: 0.5px solid #1A1A1A; border-radius: 6px; background: transparent; cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #666; transition: all 0.15s; }
+.kt-v:hover { color: #FFF; border-color: #333; }
+.kt-v.kt-v-go.kt-on { background: #10B981; color: #050505; border-color: #10B981; }
+.kt-v.kt-v-watch.kt-on { background: #F59E0B; color: #050505; border-color: #F59E0B; }
+.kt-v.kt-v-no.kt-on { background: #EF4444; color: #FFF; border-color: #EF4444; }
+.kt-action-strip { margin-top: 8px; padding: 8px 10px; background: #050505; border: 0.5px solid #10B981; border-radius: 6px; font-size: 11px; color: #10B981; font-family: 'SF Mono', monospace; line-height: 1.5; }
+.kt-action-strip .kt-action-label { font-size: 8px; color: #666; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+.kt-card-actions { display: flex; gap: 5px; margin-top: 8px; }
+.kt-act { flex: 1; padding: 7px; background: transparent; border: 0.5px solid #1A1A1A; border-radius: 6px; color: #666; cursor: pointer; font-size: 10px; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.kt-act:hover { color: #FFF; border-color: #2A2A2A; }
+.kt-empty { padding: 20px; text-align: center; color: #444; font-size: 11px; border: 0.5px dashed #1A1A1A; border-radius: 8px; }
+.kt-add { width: 100%; padding: 12px; background: transparent; border: 0.5px dashed #2A2A2A; border-radius: 8px; color: #666; font-size: 11px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; }
+.kt-add:hover { color: #FFF; border-color: #444; }
+.kt-mm-tabs { display: flex; gap: 0; margin-bottom: 8px; border-bottom: 0.5px solid #1A1A1A; }
+.kt-mm-tab { flex: 1; padding: 8px; background: transparent; border: none; color: #555; font-size: 11px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1.5px solid transparent; margin-bottom: -0.5px; }
+.kt-mm-tab.kt-on { color: #FFF; border-bottom-color: #10B981; }
+.kt-mm-textarea { width: 100%; min-height: 100px; padding: 10px; background: #050505; border: 0.5px solid #1A1A1A; border-radius: 6px; color: #CCC; font-family: 'SF Mono', monospace; font-size: 11px; resize: vertical; }
+.kt-mm-textarea:focus { outline: none; border-color: #10B981; }
+.kt-log-item { padding: 8px 10px; background: #0A0A0A; border: 0.5px solid #1A1A1A; border-radius: 6px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+.kt-log-ticker { font-weight: 600; color: #FFF; }
+.kt-log-meta { color: #555; font-size: 10px; margin-top: 1px; font-family: 'SF Mono', monospace; }
+.kt-log-v { font-size: 9px; letter-spacing: 1.5px; padding: 3px 7px; border-radius: 3px; font-weight: 700; }
+.kt-log-v.GO { background: rgba(16,185,129,0.15); color: #10B981; }
+.kt-log-v.WATCH { background: rgba(245,158,11,0.15); color: #F59E0B; }
+.kt-log-v.NO-TRADE { background: rgba(239,68,68,0.15); color: #EF4444; }
+.kt-discipline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.kt-disc-tile { background: #0A0A0A; border: 0.5px solid #1A1A1A; border-radius: 8px; padding: 10px 8px; text-align: center; }
+.kt-disc-label { font-size: 8px; color: #666; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.kt-disc-val { font-size: 16px; color: #10B981; font-family: 'SF Mono', monospace; font-weight: 500; }
+.kt-rules { background: #0A0A0A; border-radius: 8px; border: 0.5px solid #1A1A1A; padding: 12px; }
+.kt-rule { padding: 4px 0; font-size: 10px; color: #888; display: flex; gap: 8px; line-height: 1.5; }
+.kt-rule-n { color: #444; font-family: 'SF Mono', monospace; min-width: 18px; font-weight: 500; }
+.kt-rule b { color: #CCC; font-weight: 500; }
+.kt-foot { padding: 16px 0 0; border-top: 0.5px solid #1A1A1A; margin-top: 18px; display: flex; justify-content: space-between; font-size: 9px; color: #444; letter-spacing: 1.5px; text-transform: uppercase; }
+</style>
+
+<div class="kt">
+
+  <div class="kt-head">
+    <div class="kt-logo">
+      <div class="kt-logo-mark"><i class="ti ti-bolt" style="color:#050505;font-size:14px" aria-hidden="true"></i></div>
+      <div>
+        <div class="kt-logo-text">KATALYST <span class="accent">TERMINAL</span></div>
+        <div class="kt-version">v1.1 · Berlin · <span id="kt-time-mini">--:--</span> CET</div>
+      </div>
+    </div>
+    <div class="kt-status"><span class="kt-status-dot"></span><span>LIVE</span></div>
+  </div>
+
+  <div class="kt-bar">
+    <div class="kt-bar-cell">
+      <div class="kt-bar-label">Next scan</div>
+      <div class="kt-bar-val kt-mono" id="kt-next">--</div>
+    </div>
+    <div class="kt-bar-cell">
+      <div class="kt-bar-label">Capital</div>
+      <div class="kt-bar-val kt-mono" id="kt-cap">€10,000</div>
+    </div>
+    <div class="kt-bar-cell">
+      <div class="kt-bar-label">CPI window</div>
+      <div class="kt-bar-val kt-mono" id="kt-cpi"><span class="sub">in</span> --</div>
+    </div>
+  </div>
+
+  <div class="kt-pad">
+
+    <button class="kt-cta" id="kt-scan-eu">Run EU alpha scan</button>
+    <div class="kt-cta-grid">
+      <button class="kt-cta-mini" data-cmd="US scan"><i class="ti ti-building-bank" aria-hidden="true"></i> US scan</button>
+      <button class="kt-cta-mini" data-cmd="Daily retro"><i class="ti ti-history" aria-hidden="true"></i> Retro</button>
+      <button class="kt-cta-mini" data-cmd="Evening review"><i class="ti ti-clipboard-check" aria-hidden="true"></i> Review</button>
+      <button class="kt-cta-mini" data-cmd="Macro re-check"><i class="ti ti-refresh" aria-hidden="true"></i> Re-check macro</button>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Macro pulse</span>
+        <span class="kt-section-meta">11 May 2026 · last scan 14:45</span>
+      </div>
+      <div class="kt-macro">
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">Geopolitics</div>
+          <div class="kt-macro-val warn">ELEVATED</div>
+          <div class="kt-macro-sub">MENA · Iran attacks UAE/QA/KW</div>
+        </div>
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">WTI</div>
+          <div class="kt-macro-val up">$98.30</div>
+          <div class="kt-macro-sub">+3.0% · supply premium</div>
+        </div>
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">S&amp;P fut</div>
+          <div class="kt-macro-val down">−0.16%</div>
+          <div class="kt-macro-sub">7,407 · record-high tape</div>
+        </div>
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">US 10Y</div>
+          <div class="kt-macro-val up">4.42%</div>
+          <div class="kt-macro-sub">Warsh / inflation trade</div>
+        </div>
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">VIX</div>
+          <div class="kt-macro-val">17.19</div>
+          <div class="kt-macro-sub">complacent</div>
+        </div>
+        <div class="kt-macro-tile">
+          <div class="kt-macro-label">Posture</div>
+          <div class="kt-macro-val warn">CAUTIOUS</div>
+          <div class="kt-macro-sub">CPI tomorrow 14:30</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Alpha cards · 11 May</span>
+        <span class="kt-section-meta" id="kt-cand-count">3 active</span>
+      </div>
+      <div id="kt-cards"></div>
+      <button class="kt-add" id="kt-add-btn"><i class="ti ti-plus" aria-hidden="true"></i> Add candidate</button>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Multi-model verdicts</span>
+        <span class="kt-section-meta">Bake-off · day 1</span>
+      </div>
+      <div class="kt-mm-tabs" id="kt-mm-tabs"></div>
+      <div id="kt-mm-content"></div>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Today's decisions</span>
+        <span class="kt-section-meta" id="kt-log-count">0</span>
+      </div>
+      <div id="kt-log"></div>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Discipline · 5d streak</span>
+        <span class="kt-section-meta">Rules respected</span>
+      </div>
+      <div class="kt-discipline">
+        <div class="kt-disc-tile"><div class="kt-disc-label">Same-day exit</div><div class="kt-disc-val">1</div></div>
+        <div class="kt-disc-tile"><div class="kt-disc-label">Spread gate</div><div class="kt-disc-val">1</div></div>
+        <div class="kt-disc-tile"><div class="kt-disc-label">Macro first</div><div class="kt-disc-val">1</div></div>
+        <div class="kt-disc-tile"><div class="kt-disc-label">No chase</div><div class="kt-disc-val">1</div></div>
+      </div>
+    </div>
+
+    <div class="kt-section">
+      <div class="kt-section-head">
+        <span class="kt-section-title">Hard rules</span>
+        <span class="kt-section-meta">v2 protocol</span>
+      </div>
+      <div class="kt-rules">
+        <div class="kt-rule"><span class="kt-rule-n">01</span><span><b>Same-day exit.</b> 17:25 EU · 21:45 US</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">02</span><span><b>Macro first.</b> Step 0 earnings → macro → candidates</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">03</span><span><b>Spread gate.</b> ≤0.4% green · 0.4–0.6% amber · &gt;0.6% abort</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">04</span><span><b>Pre-market default.</b> L&amp;S 07:30 is the execution window</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">05</span><span><b>Position size.</b> 5–7% of capital · never above 7%</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">06</span><span><b>Conditional GO.</b> Pattern A high conviction only · B/C open-ended</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">07</span><span><b>Missed entry.</b> &gt;0.5% past zone = NO-TRADE · no chasing</span></div>
+        <div class="kt-rule"><span class="kt-rule-n">08</span><span><b>Pattern hierarchy.</b> C earnings → B fallen angel → A thematic</span></div>
+      </div>
+    </div>
+
+    <div class="kt-foot">
+      <span>© Katalyst · v1.1</span>
+      <span>Built with Claude · TR source of truth</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const KEY = 'kt-v11:' + TODAY;
+
+  let state = {
+    capital: 10000,
+    candidates: [],
+    decisionLog: [],
+    multiModel: { active: 'Claude', Claude: '', GPT: '', Gemini: '' }
+  };
+
+  const seed = [
+    {
+      id: 'rhm', ticker: 'RHM', name: 'Rheinmetall AG · Defense',
+      pattern: 'B', conviction: 3,
+      catalyst: 'Friday −9% miss + Iran rejection → defense bid',
+      surfacedBy: ['Claude','GPT','Gemini'],
+      bid: 1228.80, ask: 1229.40, dayPct: 0.0, flow: 'accelerating',
+      targetPct: 2.0, verdict: 'NO-TRADE',
+      execIntent: 'Missed entry · ran 1245 then faded to 1188'
+    },
+    {
+      id: 'b', ticker: 'B', name: 'Barrick Mining · Gold miner',
+      pattern: 'C', conviction: 4,
+      catalyst: 'Q1 earnings beat + gold inflation hedge',
+      surfacedBy: ['Gemini'],
+      bid: 37.90, ask: 38.00, dayPct: 3.69, flow: 'accelerating',
+      targetPct: 2.0, verdict: 'NO-TRADE',
+      execIntent: 'Chase rejected at 38.25'
+    },
+    {
+      id: 'ovv', ticker: 'OVV', name: 'Ovintiv Inc · Energy',
+      pattern: 'C', conviction: 4,
+      catalyst: 'Q1 earnings + oil supply premium · US producer',
+      surfacedBy: ['Gemini'],
+      bid: 49.56, ask: 50.28, dayPct: 1.19, flow: 'holding',
+      targetPct: 2.0, verdict: 'NO-TRADE',
+      execIntent: 'Spread 2.91% · venue incompatible'
+    }
+  ];
+
+  async function load() {
+    try {
+      const r = await window.storage.get(KEY);
+      if (r) { state = JSON.parse(r.value); }
+      else { state.candidates = seed; await save(); }
+    } catch (e) { state.candidates = seed; }
+    render();
+  }
+  async function save() {
+    try { await window.storage.set(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function pad2(n) { return String(n).padStart(2,'0'); }
+
+  function getCET() {
+    const now = new Date();
+    return new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Berlin' }));
+  }
+
+  function updateTimebar() {
+    const cet = getCET();
+    const hh = pad2(cet.getHours()), mm = pad2(cet.getMinutes());
+    document.getElementById('kt-time-mini').textContent = hh + ':' + mm;
+
+    const mins = cet.getHours() * 60 + cet.getMinutes();
+    const euScan = 7*60+30, usScan = 14*60+45;
+    let target, label;
+    if (mins < euScan) { target = euScan - mins; label = 'EU'; }
+    else if (mins < usScan) { target = usScan - mins; label = 'US'; }
+    else { target = (24*60 - mins) + euScan; label = 'EU'; }
+    const h = Math.floor(target/60), m = target%60;
+    document.getElementById('kt-next').textContent = label + ' ' + h + 'h ' + pad2(m) + 'm';
+
+    // CPI Tuesday 14:30
+    const cpiDate = new Date(cet);
+    const day = cet.getDay();
+    let daysToTue = (2 - day + 7) % 7;
+    if (daysToTue === 0 && (cet.getHours() > 14 || (cet.getHours() === 14 && cet.getMinutes() >= 30))) daysToTue = 7;
+    cpiDate.setDate(cet.getDate() + daysToTue);
+    cpiDate.setHours(14, 30, 0, 0);
+    const diffMs = cpiDate.getTime() - cet.getTime();
+    const diffH = Math.floor(diffMs / 3600000);
+    const diffM = Math.floor((diffMs % 3600000) / 60000);
+    document.getElementById('kt-cpi').innerHTML = '<span class="sub">in</span> ' + diffH + 'h ' + pad2(diffM) + 'm';
+
+    document.getElementById('kt-cap').textContent = '€' + state.capital.toLocaleString('en-US');
+  }
+
+  function spread(b, a) {
+    if (!b || !a || b <= 0) return null;
+    const rt = ((a - b) / b) * 100 * 2;
+    let band, label;
+    if (rt < 0.4) { band = 'green'; label = 'Optimal'; }
+    else if (rt < 0.6) { band = 'amber'; label = 'Caution'; }
+    else { band = 'red'; label = 'Abort'; }
+    return { rt, band, label };
+  }
+
+  function netCalc(s, targetPct) {
+    if (!s) return null;
+    const gross = targetPct;
+    const afterSpread = gross - s.rt;
+    const afterTax = afterSpread > 0 ? afterSpread * (1 - 0.26375) : afterSpread;
+    return { gross, afterSpread, afterTax };
+  }
+
+  function fmt(n, dp) { return (n >= 0 ? '+' : '') + n.toFixed(dp); }
+
+  function renderCard(c) {
+    const s = spread(parseFloat(c.bid), parseFloat(c.ask));
+    const net = s ? netCalc(s, c.targetPct || 2.0) : null;
+    const band = s ? s.band : 'grey';
+    const convDots = [1,2,3,4,5].map(n => '<span class="kt-conv-dot ' + (n<=c.conviction?'kt-on':'') + '"></span>').join('');
+    const flowClass = c.flow === 'accelerating' ? 'up' : c.flow === 'fading' ? 'down' : '';
+
+    const spreadHTML = s
+      ? '<div class="kt-spread-bar kt-band-' + band + '"><span class="kt-spread-pct kt-band-' + band + '">' + s.rt.toFixed(2) + '%</span><span class="kt-spread-verdict kt-band-' + band + '">' + s.label + '</span></div>'
+      : '<div class="kt-spread-bar kt-band-grey"><span class="kt-spread-pct kt-band-grey">—.——%</span><span class="kt-spread-verdict kt-band-grey">Awaiting</span></div>';
+
+    const mathHTML = net ? (
+      '<div class="kt-math">' +
+      '<div class="kt-math-row"><span>Gross target</span><span class="kt-mono-val">' + fmt(net.gross,2) + '%</span></div>' +
+      '<div class="kt-math-row"><span>After spread</span><span class="kt-mono-val">' + fmt(net.afterSpread,2) + '%</span></div>' +
+      '<div class="kt-math-row kt-math-net"><span>Net after tax</span><span class="kt-mono-val ' + (net.afterTax>0?'positive':'negative') + '">' + fmt(net.afterTax,2) + '%</span></div>' +
+      '</div>'
+    ) : '';
+
+    let execHTML = '';
+    if (c.verdict === 'GO' && c.execIntent) {
+      execHTML = '<div class="kt-action-strip"><div class="kt-action-label">Execute</div>' + c.execIntent + '</div>';
+    } else if (c.verdict && c.execIntent) {
+      execHTML = '<div class="kt-action-strip" style="border-color:#1A1A1A;color:#888;"><div class="kt-action-label">Status</div>' + c.execIntent + '</div>';
+    }
+
+    return '<div class="kt-card kt-band-' + band + '" data-id="' + c.id + '">' +
+      '<div class="kt-card-head">' +
+        '<div><div class="kt-ticker">' + c.ticker + '</div><div class="kt-ticker-name">' + c.name + '</div></div>' +
+        '<div class="kt-card-tags">' +
+          '<span class="kt-pattern kt-pat-' + c.pattern + '">' + c.pattern + ' · ' + (c.pattern==='A'?'momentum':c.pattern==='B'?'fallen angel':'earnings pop') + '</span>' +
+          '<span class="kt-status-pill kt-band-' + band + '">' + (s?s.label:'Awaiting').toUpperCase() + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="kt-catalyst">' + c.catalyst +
+        '<div class="kt-catalyst-source">Surfaced by ' + c.surfacedBy.join(' · ') + '</div>' +
+      '</div>' +
+      '<div class="kt-meta-strip">' +
+        '<div class="kt-conv"><span class="kt-conv-label">Conv</span>' + convDots + '</div>' +
+        '<span class="kt-mono kt-flow ' + flowClass + '">' + (c.dayPct>=0?'+':'') + c.dayPct.toFixed(2) + '% · ' + c.flow + '</span>' +
+      '</div>' +
+      '<div class="kt-quote">' +
+        '<div class="kt-q-wrap"><span class="kt-q-label">Bid / mid €</span><input type="number" step="0.01" class="kt-q-input" data-f="bid" value="' + (c.bid||'') + '" placeholder="0.00" inputmode="decimal"></div>' +
+        '<div class="kt-q-wrap"><span class="kt-q-label">Ask / buy €</span><input type="number" step="0.01" class="kt-q-input" data-f="ask" value="' + (c.ask||'') + '" placeholder="0.00" inputmode="decimal"></div>' +
+      '</div>' +
+      spreadHTML +
+      mathHTML +
+      '<div class="kt-verdicts">' +
+        '<button class="kt-v kt-v-go ' + (c.verdict==='GO'?'kt-on':'') + '" data-v="GO">GO</button>' +
+        '<button class="kt-v kt-v-watch ' + (c.verdict==='WATCH'?'kt-on':'') + '" data-v="WATCH">Watch</button>' +
+        '<button class="kt-v kt-v-no ' + (c.verdict==='NO-TRADE'?'kt-on':'') + '" data-v="NO-TRADE">No trade</button>' +
+      '</div>' +
+      execHTML +
+      '<div class="kt-card-actions">' +
+        '<button class="kt-act" data-a="copy"><i class="ti ti-copy" aria-hidden="true"></i> Brief for GPT/Gemini</button>' +
+        '<button class="kt-act" data-a="delete"><i class="ti ti-trash" aria-hidden="true"></i></button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderCards() {
+    const root = document.getElementById('kt-cards');
+    document.getElementById('kt-cand-count').textContent = state.candidates.length + ' active';
+    if (state.candidates.length === 0) {
+      root.innerHTML = '<div class="kt-empty">No candidates. Run a scan or add manually.</div>';
+      return;
+    }
+    root.innerHTML = state.candidates.map(renderCard).join('');
+  }
+
+  function renderMM() {
+    const tabs = ['Claude','GPT','Gemini'];
+    document.getElementById('kt-mm-tabs').innerHTML = tabs.map(t =>
+      '<button class="kt-mm-tab ' + (state.multiModel.active===t?'kt-on':'') + '" data-tab="' + t + '">' + t + '</button>'
+    ).join('');
+    const active = state.multiModel.active;
+    document.getElementById('kt-mm-content').innerHTML =
+      '<textarea class="kt-mm-textarea" id="kt-mm-text" placeholder="Paste ' + active + '\'s brief here…">' + (state.multiModel[active]||'') + '</textarea>';
+  }
+
+  function renderLog() {
+    const root = document.getElementById('kt-log');
+    document.getElementById('kt-log-count').textContent = state.decisionLog.length;
+    if (state.decisionLog.length === 0) {
+      root.innerHTML = '<div class="kt-empty">No decisions logged today.</div>';
+      return;
+    }
+    root.innerHTML = state.decisionLog.slice().reverse().map(item =>
+      '<div class="kt-log-item">' +
+        '<div><div class="kt-log-ticker">' + item.ticker + '</div><div class="kt-log-meta">' + item.time + ' CET · ' + (item.reason||'') + '</div></div>' +
+        '<span class="kt-log-v ' + item.verdict + '">' + item.verdict + '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  function render() { renderCards(); renderMM(); renderLog(); updateTimebar(); }
+
+  document.addEventListener('input', function(e) {
+    const card = e.target.closest('.kt-card');
+    if (card) {
+      const id = card.dataset.id, f = e.target.dataset.f;
+      const c = state.candidates.find(x => x.id === id);
+      if (c && f) { c[f] = parseFloat(e.target.value) || 0; renderCards(); save(); }
+    }
+    if (e.target.id === 'kt-mm-text') {
+      state.multiModel[state.multiModel.active] = e.target.value; save();
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    const tab = e.target.closest('[data-tab]');
+    if (tab) { state.multiModel.active = tab.dataset.tab; renderMM(); save(); return; }
+
+    if (e.target.id === 'kt-scan-eu' || e.target.closest('#kt-scan-eu')) {
+      const btn = document.getElementById('kt-scan-eu');
+      btn.classList.add('kt-scanning'); btn.textContent = 'Scanning…';
+      setTimeout(() => { btn.classList.remove('kt-scanning'); btn.textContent = 'Run EU alpha scan'; }, 1200);
+      if (typeof sendPrompt === 'function') sendPrompt('EU scan');
+      return;
+    }
+
+    const cmd = e.target.closest('[data-cmd]');
+    if (cmd) { if (typeof sendPrompt === 'function') sendPrompt(cmd.dataset.cmd); return; }
+
+    const card = e.target.closest('.kt-card');
+    if (card) {
+      const id = card.dataset.id;
+      const c = state.candidates.find(x => x.id === id);
+      if (!c) return;
+      const v = e.target.closest('[data-v]');
+      if (v) {
+        c.verdict = v.dataset.v;
+        const t = getCET();
+        state.decisionLog.push({
+          ticker: c.ticker, verdict: c.verdict,
+          time: pad2(t.getHours()) + ':' + pad2(t.getMinutes()),
+          reason: 'Pattern ' + c.pattern + ' · ' + (c.execIntent || 'manual')
+        });
+        renderCards(); renderLog(); save();
+        return;
+      }
+      const a = e.target.closest('[data-a]');
+      if (a) {
+        if (a.dataset.a === 'delete') {
+          state.candidates = state.candidates.filter(x => x.id !== id);
+          renderCards(); save();
+        } else if (a.dataset.a === 'copy') {
+          const brief = 'Katalyst signal — ' + c.ticker + ' (Pattern ' + c.pattern + ')\nCatalyst: ' + c.catalyst + '\nBid/Ask: €' + c.bid + ' / €' + c.ask + ' (day ' + (c.dayPct>=0?'+':'') + c.dayPct + '% · ' + c.flow + ')\nConviction: ' + c.conviction + '/5\nGive me independent GO/WATCH/NO-TRADE + 3 bullets what would make you wrong.';
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(brief).then(() => {
+              const orig = a.innerHTML;
+              a.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> Copied';
+              setTimeout(() => { a.innerHTML = orig; }, 1200);
+            });
+          }
+        }
+        return;
+      }
+    }
+
+    if (e.target.closest('#kt-add-btn')) {
+      const ticker = prompt('Ticker?'); if (!ticker) return;
+      const pattern = (prompt('Pattern A/B/C?') || 'A').toUpperCase();
+      state.candidates.push({
+        id: ticker.toLowerCase() + '-' + Date.now(),
+        ticker: ticker.toUpperCase(),
+        name: 'Manual entry',
+        pattern: ['A','B','C'].includes(pattern) ? pattern : 'A',
+        conviction: 3,
+        catalyst: 'Manual entry',
+        surfacedBy: ['JJ'],
+        bid: 0, ask: 0, dayPct: 0, flow: 'holding',
+        targetPct: 2.0, verdict: null
+      });
+      renderCards(); save();
+    }
+  });
+
+  load();
+  setInterval(updateTimebar, 30000);
+})();
+</script>
